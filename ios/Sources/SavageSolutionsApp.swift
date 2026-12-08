@@ -3,7 +3,19 @@ import Foundation
 
 @main
 struct SavageSolutionsApp: App {
-    var body: some Scene { WindowGroup { FieldPilotView() } }
+    @AppStorage("pilotSpanish") private var spanish = false
+    var body: some Scene {
+        WindowGroup {
+            TabView {
+                DailyReportView().tabItem {
+                    Label(spanish ? "Informe" : "Report", systemImage: "doc.text")
+                }
+                FieldPilotView().tabItem {
+                    Label(spanish ? "Inspección" : "Inspection", systemImage: "checklist")
+                }
+            }
+        }
+    }
 }
 
 struct FieldPilotView: View {
