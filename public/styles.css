@@ -50,3 +50,15 @@ h2{margin:0 0 6px;color:#dfc098}.sub{color:#aa967d;margin-bottom:12px}.grid{disp
   background-size: 100% auto;
   padding-top: 56.28%;
 }
+
+#reportPreview { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+#reportPhotosPreview { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; }
+#reportPhotosPreview img { width:100%; height:auto; max-height:300px; object-fit:contain; }
+@media print {
+  body.printing-report { background:white!important; color:black!important; }
+  body.printing-report .app { display:block!important; max-width:none!important; width:auto!important; padding:0!important; margin:0!important; background:white!important; color:black!important; }
+  body.printing-report .app > :not(main), body.printing-report .skip, body.printing-report #main > :not(#reports), body.printing-report #reports form > :not(#reportPreview):not(#reportPhotosPreview), body.printing-report #reports > p { display:none!important; }
+  body.printing-report #reports, body.printing-report #main { display:block!important; background:white!important; color:black!important; overflow:visible!important; }
+  body.printing-report #reportPhotosPreview { display:block; }
+  body.printing-report #reportPhotosPreview img { display:block; max-width:100%; max-height:650px; width:auto; break-inside:avoid; margin:12px auto; }
+}
