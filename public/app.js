@@ -90,9 +90,22 @@ let recognition=null,readReplies=false,lastReply='';
 const voiceBar=document.createElement('div');voiceBar.className='row';voiceBar.dataset.noTranslate='';
 function voiceControl(){const b=document.createElement('button');b.type='button';b.className='btn';voiceBar.append(b);return b;}
 const mic=voiceControl(),read=voiceControl(),replay=voiceControl(),stop=voiceControl();
+const voicePicker=document.createElement('select');voicePicker.setAttribute('aria-label','Choose speaking voice');voicePicker.dataset.noTranslate='';voicePicker.style.maxWidth='100%';
+const voiceLabel=document.createElement('label');voiceLabel.dataset.noTranslate='';voiceLabel.textContent='Speaking voice / Voz: ';voiceLabel.append(voicePicker);
+let selectedVoice='';try{selectedVoice=localStorage.getItem('savage-voice')||'';}catch{}
+function refreshVoices(){
+ if(!canSpeak)return;
+ const available=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(voiceLang().slice(0,2).toLowerCase()));
+ const prior=selectedVoice;voicePicker.replaceChildren();
+ const automatic=document.createElement('option');automatic.value='';automatic.textContent=words('Automatic (best available)','Automática (mejor disponible)');voicePicker.append(automatic);
+ for(const v of available){const option=document.createElement('option');option.value=v.voiceURI;option.textContent=v.name+' ('+v.lang+')';voicePicker.append(option);}
+ voicePicker.value=available.some(v=>v.voiceURI===prior)?prior:'';
+}
+voicePicker.onchange=()=>{selectedVoice=voicePicker.value;try{localStorage.setItem('savage-voice',selectedVoice);}catch{}if(canSpeak)synth.cancel();};
+if(canSpeak){synth.addEventListener?.('voiceschanged',refreshVoices);}
 const voiceStatus=document.createElement('p');voiceStatus.dataset.noTranslate='';voiceStatus.setAttribute('role','status');
 const voiceNote=document.createElement('small');voiceNote.dataset.noTranslate='';
-$('chatForm').after(voiceBar,voiceStatus,voiceNote);
+$('chatForm').after(voiceBar,voiceLabel,voiceStatus,voiceNote);
 const words=(en,es)=>document.documentElement.lang.startsWith('es')?es:en;
 const voiceLang=()=>words('en-US','es-US');
 function updateVoiceControls(){
@@ -100,6 +113,7 @@ function updateVoiceControls(){
  mic.disabled=!ready||!Recognition;mic.textContent=recognition?words('STOP LISTENING','DEJAR DE ESCUCHAR'):words('TAP TO TALK','TOCA PARA HABLAR');
  read.disabled=!ready||!canSpeak;read.textContent=readReplies?words('SPOKEN REPLIES: ON','RESPUESTAS POR VOZ: SÍ'):words('SPOKEN REPLIES: OFF','RESPUESTAS POR VOZ: NO');read.setAttribute('aria-pressed',String(readReplies));
  replay.disabled=!ready||!canSpeak||!lastReply||!!recognition;replay.textContent=words('READ LAST ANSWER','LEER RESPUESTA');
+ voicePicker.disabled=!canSpeak;voiceLabel.hidden=!canSpeak;
  stop.disabled=!canSpeak;stop.textContent=words('STOP AUDIO','DETENER AUDIO');
  voiceNote.textContent=Recognition?words('Tap to talk sends recognized speech as text. Your browser may use an online speech service; Savage AI receives only the transcript.','Toca para hablar y enviar el texto reconocido. El navegador puede usar un servicio de voz en línea; Savage AI solo recibe la transcripción.'):words('Voice input is unavailable here. Use the keyboard microphone to dictate, then tap Find the Solution.','La entrada de voz no está disponible aquí. Usa el micrófono del teclado y toca Buscar solución.');
 }
@@ -108,7 +122,9 @@ function speakReply(answer){
  if(!canSpeak||!signedIn||!aiEnabled||recognition)return;
  synth.cancel();const spoken=answer.replace(/[*#_~`]/g,'').trim();if(!spoken)return;
  const parts=spoken.match(/.{1,180}(?:\s|$)|\S{1,180}/gs)||[spoken];
- for(const part of parts){if(!part.trim())continue;const u=new SpeechSynthesisUtterance(part);u.lang=voiceLang();u.rate=1;u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))voiceStatus.textContent=words('Audio could not play. Tap Read last answer.','No se pudo reproducir. Toca Leer respuesta.');};synth.speak(u);}
+ const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(voiceLang().slice(0,2).toLowerCase()));
+ const chosen=voices.find(v=>v.voiceURI===selectedVoice)||voices.find(v=>/enhanced|premium|natural/i.test(v.name))||voices.find(v=>v.localService)||voices[0];
+ for(const part of parts){if(!part.trim())continue;const u=new SpeechSynthesisUtterance(part);u.lang=voiceLang();if(chosen)u.voice=chosen;u.rate=0.97;u.pitch=1;u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))voiceStatus.textContent=words('Audio could not play. Tap Read last answer.','No se pudo reproducir. Toca Leer respuesta.');};synth.speak(u);}
 }
 mic.onclick=()=>{
  if(!signedIn||!aiEnabled||busy||!Recognition)return;
@@ -125,7 +141,8 @@ read.onclick=()=>{readReplies=!readReplies;if(canSpeak&&!readReplies)synth.cance
 replay.onclick=()=>speakReply(lastReply);stop.onclick=()=>{if(canSpeak)synth.cancel();};
 window.addEventListener('pagehide',stopVoice);
 window.addEventListener('hashchange',()=>{if(location.hash&&location.hash!=='#home')stopVoice();});
-onLanguageChange(()=>{stopVoice();voiceStatus.textContent='';updateVoiceControls();});
+onLanguageChange(()=>{stopVoice();voiceStatus.textContent='';refreshVoices();updateVoiceControls();});
+refreshVoices();
 updateVoiceControls();
 $('chatForm').onsubmit=async event=>{
   event.preventDefault();if(busy || !aiEnabled || !signedIn)return;
