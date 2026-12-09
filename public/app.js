@@ -87,6 +87,7 @@ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const synth=window.speechSynthesis;
 const canSpeak=!!(synth&&window.SpeechSynthesisUtterance);
 let recognition=null,readReplies=false,lastReply='';
+try{readReplies=localStorage.getItem('savage-spoken-replies')==='true';}catch{}
 const voiceBar=document.createElement('div');voiceBar.className='row';voiceBar.dataset.noTranslate='';
 function voiceControl(){const b=document.createElement('button');b.type='button';b.className='btn';voiceBar.append(b);return b;}
 const mic=voiceControl(),read=voiceControl(),replay=voiceControl(),stop=voiceControl();
@@ -129,15 +130,15 @@ function speakReply(answer){
 mic.onclick=()=>{
  if(!signedIn||!aiEnabled||busy||!Recognition)return;
  if(recognition){try{recognition.stop();}catch{stopVoice();}return;}
- if(canSpeak){synth.cancel();readReplies=true;}
+ if(canSpeak){synth.cancel();readReplies=true;try{localStorage.setItem('savage-spoken-replies','true');}catch{}}
  const active=new Recognition();recognition=active;let transcript='',failed=false;
  active.lang=voiceLang();active.interimResults=false;active.continuous=false;active.maxAlternatives=1;
  active.onresult=e=>{if(recognition!==active)return;for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)transcript+=' '+e.results[i][0].transcript;};
- active.onerror=()=>{failed=true;if(recognition===active)voiceStatus.textContent=words('Could not hear you. Check microphone permission or use keyboard dictation.','No se pudo escuchar. Revisa el permiso del micrófono o usa el dictado del teclado.');};
+ active.onerror=e=>{failed=true;if(recognition!==active)return;const denied=e.error==='not-allowed'||e.error==='service-not-allowed';const missing=e.error==='no-speech';voiceStatus.textContent=denied?words('Microphone access denied. Allow microphone access in browser settings, then try again.','Acceso al micrófono denegado. Activa el permiso en el navegador e inténtalo de nuevo.'):missing?words('No speech detected. Tap to try again.','No se detectó voz. Toca para intentar otra vez.'):words('Speech recognition failed. Check your connection or use keyboard dictation.','Falló el reconocimiento de voz. Revisa tu conexión o usa el dictado del teclado.');};
  active.onend=()=>{if(recognition!==active)return;recognition=null;updateVoiceControls();if(failed)return;const q=transcript.trim();if(!q){voiceStatus.textContent=words('No speech recognized. Tap to try again.','No se reconoció voz. Toca para intentar otra vez.');return;}if(!signedIn||!aiEnabled||busy)return;const field=$('problem');const draft=!!field.value.trim();field.value=(draft?field.value.trim()+' '+q:q).slice(0,4000);voiceStatus.textContent=draft?words('Review your question before sending.','Revisa tu pregunta antes de enviarla.'):'';if(!draft)$('chatForm').requestSubmit();};
  voiceStatus.textContent=words('Listening…','Escuchando…');updateVoiceControls();try{active.start();}catch{recognition=null;updateVoiceControls();voiceStatus.textContent=words('Microphone unavailable. Try keyboard dictation.','Micrófono no disponible. Usa el dictado del teclado.');}
 };
-read.onclick=()=>{readReplies=!readReplies;if(canSpeak&&!readReplies)synth.cancel();updateVoiceControls();};
+read.onclick=()=>{readReplies=!readReplies;try{localStorage.setItem('savage-spoken-replies',String(readReplies));}catch{}if(canSpeak&&!readReplies)synth.cancel();updateVoiceControls();};
 replay.onclick=()=>speakReply(lastReply);stop.onclick=()=>{if(canSpeak)synth.cancel();};
 window.addEventListener('pagehide',stopVoice);
 window.addEventListener('hashchange',()=>{if(location.hash&&location.hash!=='#home')stopVoice();});
