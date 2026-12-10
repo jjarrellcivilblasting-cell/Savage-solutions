@@ -14,13 +14,14 @@ struct DailyReportView: View {
     @State private var approved = false
     @State private var shareURL: URL?
     @State private var error: String?
+    @State private var showDictation = false
     private func t(_ en: String, _ es: String) -> String { spanish ? es : en }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Text(t("Local report prototype. Use fictional data and approved test photos only. No AI processing, translation or cloud storage is connected.", "Prototipo local. Use datos ficticios y fotos de prueba autorizadas. No hay IA, traducción ni almacenamiento en la nube."))
+                    Text(t("Local report prototype. Use fictional data and approved test photos only. Voice notes are transcribed locally; translation and cloud storage are not connected.", "Prototipo local. Use datos ficticios y fotos de prueba autorizadas. Las notas de voz se transcriben localmente; no hay traducción ni almacenamiento en la nube."))
                         .font(.footnote)
                     Picker(t("Language", "Idioma"), selection: $spanish) {
                         Text("English").tag(false)
@@ -31,6 +32,7 @@ struct DailyReportView: View {
                     DatePicker(t("Report date", "Fecha del informe"), selection: $draft.date, displayedComponents: .date)
                 }
                 Section(t("Daily notes", "Notas diarias")) {
+                    Button { showDictation = true } label: { Label(t("Dictate work notes", "Dictar notas de trabajo"), systemImage: "mic") }
                     TextField(t("Work performed (required)", "Trabajo realizado (obligatorio)"), text: $draft.work, axis: .vertical)
                     TextField(t("Equipment and breakdowns", "Equipo y averías"), text: $draft.equipment, axis: .vertical)
                     TextField(t("Safety observations", "Observaciones de seguridad"), text: $draft.safety, axis: .vertical)
@@ -62,6 +64,11 @@ struct DailyReportView: View {
                 }
             }
             .navigationTitle(t("Daily report", "Informe diario"))
+            .sheet(isPresented: $showDictation) {
+                PilotDictationSheet { note in
+                    draft.work += (draft.work.isEmpty ? "" : "\n") + note
+                }
+            }
             .onChange(of: draft) { _ in invalidate() }
             .onChange(of: spanish) { _ in invalidate() }
             .onChange(of: approved) { value in if !value { clearExport() } }
