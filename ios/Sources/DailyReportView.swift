@@ -38,8 +38,8 @@ struct DailyReportView: View {
                     TextField(t("Next shift", "Próximo turno"), text: $draft.tomorrow, axis: .vertical)
                 }
                 Section(t("Jobsite photos", "Fotos de la obra")) {
-                    PhotosPicker(selection: $selected, maxSelectionCount: 8, matching: .images) {
-                        Label(t("Choose up to 8 photos", "Elegir hasta 8 fotos"), systemImage: "photo.on.rectangle")
+                    PhotosPicker(selection: $selected, maxSelectionCount: 25, matching: .images) {
+                        Label(t("Choose up to 25 photos", "Elegir hasta 25 fotos"), systemImage: "photo.on.rectangle")
                     }
                     if loading { ProgressView(t("Loading photos", "Cargando fotos")) }
                     if photoError { Text(t("Some photos could not be loaded. Reselect before export.", "No se pudieron cargar algunas fotos. Vuelva a elegirlas antes de exportar.")).foregroundStyle(.red) }
