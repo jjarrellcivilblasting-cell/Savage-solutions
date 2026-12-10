@@ -18,6 +18,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Savage Solutions
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Record daily notes and meeting notes when you start recording."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Convert spoken jobsite notes to editable text."
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
   SavageSolutionsTests:
