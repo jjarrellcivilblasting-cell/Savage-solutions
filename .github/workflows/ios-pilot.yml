@@ -1,0 +1,27 @@
+name: Native iOS pilot checks
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-pilot.yml'
+  push:
+    branches:
+      - feature/concrete-supervisor-ios
+      - feature/ios-field-pilot
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator-build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: ios
+      - run: xcodebuild -project SavageSolutions.xcodeproj -scheme SavageSolutions -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build-for-testing
+        working-directory: ios
