@@ -10,6 +10,9 @@ struct SavageSolutionsApp: App {
                 DailyReportView().tabItem {
                     Label(spanish ? "Informe" : "Report", systemImage: "doc.text")
                 }
+                MorningMeetingView().tabItem {
+                    Label(spanish ? "Reunión" : "Meeting", systemImage: "person.3")
+                }
                 FieldPilotView().tabItem {
                     Label(spanish ? "Inspección" : "Inspection", systemImage: "checklist")
                 }
