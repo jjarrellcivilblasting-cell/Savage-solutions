@@ -34,7 +34,7 @@ export const calculators = [
   {id:'tank',name:'Pipe / Tank Volume',description:'Cylinder liquid capacity',trades:['plumbing','hvac','mechanical','agriculture','engineering','automotive']},
   {id:'pavers',name:'Paver Coverage',description:'Patio and walkway area with waste',trades:['hardscaping','landscaping','masonry','general']},
   {id:'mulch',name:'Mulch & Topsoil Volume',description:'Beds, mulch and soil cubic yards',trades:['landscaping','hardscaping','agriculture','general']},
-  {id:'aggregate',name:'Gravel & Base Tonnage',description:'Gravel yards and estimated tons',trades:['hardscaping','landscaping','excavation','heavy','general']},
+  {id:'aggregate',name:'Gravel & Base Tonnage',description:'Gravel yards and estimated tons',trades:['concrete','hardscaping','landscaping','excavation','heavy','general']},
   {id:'convert',name:'Unit Converter',description:'Feet, meters, inches and millimeters',trades:trades.filter(t=>t.id!=='all').map(t=>t.id)}
 ];
 export const extraCalculators = [
