@@ -23,5 +23,22 @@ jobs:
       - run: brew install xcodegen
       - run: xcodegen generate
         working-directory: ios
-      - run: xcodebuild -project SavageSolutions.xcodeproj -scheme SavageSolutions -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build-for-testing
+      - name: Select an installed iPhone simulator
+        id: simulator
+        shell: bash
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; data=json.load(sys.stdin)["devices"]; devices=[d for runtime, entries in sorted(data.items(), reverse=True) if ".iOS-" in runtime for d in entries if d.get("isAvailable") and d["name"].startswith("iPhone")]; sys.exit("No available iPhone simulator") if not devices else print(devices[0]["udid"])')"
+          echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
+      - name: Build and execute native unit tests
+        run: |
+          set -o pipefail
+          xcodebuild -project SavageSolutions.xcodeproj -scheme SavageSolutions -configuration Debug -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.device_id }}" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO -resultBundlePath PilotTests.xcresult test
         working-directory: ios
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: savage-ios-test-results
+          path: ios/PilotTests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
