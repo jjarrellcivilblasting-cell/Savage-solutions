@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Savage Solutions • Crew Demo</title><style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#f5f5f5;background:#101820}body{margin:0;padding:18px;max-width:600px;margin-inline:auto}h1{font-size:1.5rem}p,small{color:#c5d1d8}button,select,input{font:inherit;padding:12px;border-radius:10px;border:1px solid #667784;background:#243543;color:white}button{cursor:pointer}button:focus-visible{outline:3px solid #eebd55}.controls{display:grid;gap:12px}.people{display:flex;flex-wrap:wrap;gap:8px}.people button[aria-pressed=true]{background:#176c62}.message{background:#1c2a35;padding:14px;border-radius:12px;margin:12px 0}.muted{background:#804431}#talk[aria-pressed=true]{background:#176c62}#talk{min-height:70px;font-weight:bold}.status{font-weight:bold;color:#f5d184}</style></head><body>
+<h1>🛠️ Savage Solutions</h1><p>Jobsite communication • interactive local demo</p><div class="controls">
+<label>Your language <select id="lang"><option value="en">English</option><option value="es">Español</option></select></label>
+<label>Jobsite <input id="site" value="Sanford Concrete Crew" maxlength="60"></label>
+<div><strong>Send to</strong><div class="people" id="people"></div></div>
+<button id="talk" aria-pressed="false">🎙️ Microphone OFF</button><div class="status" id="status" role="status">Demo mode: no audio is recorded or sent.</div>
+<label>Type a test message <input id="draft" placeholder="Bring eighteen 2x4s" maxlength="500"></label><button id="send">Show demo message</button></div>
+<section aria-label="Demo messages" id="messages"></section><small>Prototype only. No live session, translation service, microphone recording, or network messaging. Example translations are preset; other text stays untranslated. Never rely on this demo for safety-critical instructions.</small>
+<script>
+const people=['Crew','Oscar','Flaco','Joshua'];let recipient='Crew',talk=false;
+const el=id=>document.getElementById(id);
+function renderPeople(){el('people').replaceChildren(...people.map(p=>{const b=document.createElement('button');b.textContent=p;b.setAttribute('aria-pressed',String(recipient===p));b.onclick=()=>{recipient=p;renderPeople()};return b}))}
+el('talk').onclick=()=>{talk=!talk;el('talk').setAttribute('aria-pressed',String(talk));el('talk').textContent=talk?'🎙️ Microphone ON (simulation)':'🎙️ Microphone OFF';el('status').textContent='Simulation only: microphone permission is never requested and no audio is captured.'};
+const translations={'bring eighteen 2x4s':'Trae dieciocho tablas de dos por cuatro.','bring me eighteen two by fours':'Tráeme dieciocho tablas de dos por cuatro.','trae dieciocho tablas de dos por cuatro':'Bring eighteen two-by-fours.'};
+el('send').onclick=()=>{const original=el('draft').value.trim();if(!original)return;const translated=translations[original.toLowerCase().replace(/[.!]$/,'')]||'Translation unavailable in demo';const card=document.createElement('article');card.className='message';const heading=document.createElement('strong');heading.textContent='Joshua → '+recipient+' • '+new Date().toLocaleTimeString();const a=document.createElement('p');a.textContent='Original: '+original;const b=document.createElement('p');b.textContent='Example translation: '+translated;card.append(heading,a,b);el('messages').prepend(card);el('draft').value=''};renderPeople();
+</script></body></html>
