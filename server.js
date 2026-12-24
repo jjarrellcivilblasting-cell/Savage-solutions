@@ -54,6 +54,7 @@ export async function createApp({env = process.env, fetchImpl = fetch, now = Dat
   const sessions = new Map(), attempts = new Map();
   let activeCalls = 0;
   const fixedFiles = new Map([
+    ['/daily-log',['public/daily-log.html','text/html; charset=utf-8']], ['/daily-log.css',['public/daily-log.css','text/css; charset=utf-8']], ['/daily-log.js',['public/daily-log.js','text/javascript; charset=utf-8']],
     ['/', ['public/index.html','text/html; charset=utf-8']], ['/index.html',['public/index.html','text/html; charset=utf-8']],
     ['/app.js',['public/app.js','text/javascript; charset=utf-8']], ['/styles.css',['public/styles.css','text/css; charset=utf-8']],
     ['/calculators.js',['calculators.js','text/javascript; charset=utf-8']],
