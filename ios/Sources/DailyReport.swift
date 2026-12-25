@@ -4,6 +4,8 @@ struct DailyReport: Equatable {
     var project = ""
     var trade = ""
     var date = Date()
+    var meetingSpanish = ""
+    var meetingEnglish = ""
     var work = ""
     var equipment = ""
     var safety = ""
@@ -14,7 +16,14 @@ struct DailyReport: Equatable {
         value.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    var ready: Bool { !clean(project).isEmpty && !clean(trade).isEmpty && !clean(work).isEmpty }
+    // A meeting is optional, but a bilingual meeting report must include both reviewed versions.
+    var meetingComplete: Bool {
+        clean(meetingSpanish).isEmpty == clean(meetingEnglish).isEmpty
+    }
+
+    var ready: Bool {
+        !clean(project).isEmpty && !clean(trade).isEmpty && !clean(work).isEmpty && meetingComplete
+    }
 
     func text(spanish: Bool, photoCount: Int) -> String {
         func row(_ en: String, _ es: String, _ value: String) -> String {
@@ -27,6 +36,8 @@ struct DailyReport: Equatable {
             row("Project", "Proyecto", project),
             row("Trade", "Oficio", trade),
             row("Report date", "Fecha del informe", dateText),
+            row("Morning meeting — Spanish", "Reunión — Español", meetingSpanish),
+            row("Morning meeting — English", "Reunión — Inglés", meetingEnglish),
             row("Work performed", "Trabajo realizado", work),
             row("Equipment", "Equipo", equipment),
             row("Safety observations", "Observaciones de seguridad", safety),
