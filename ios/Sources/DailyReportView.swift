@@ -30,6 +30,21 @@ struct DailyReportView: View {
                     TextField(t("Trade / division", "Oficio / división"), text: $draft.trade)
                     DatePicker(t("Report date", "Fecha del informe"), selection: $draft.date, displayedComponents: .date)
                 }
+                Section(t("Morning meeting", "Reunión de la mañana")) {
+                    Text(t("Enter or dictate each language using your iPhone keyboard, then review both versions. Ask attendees for consent before dictating. Live transcription and AI translation are not connected in this native pilot.", "Escribe o dicta cada idioma con el teclado del iPhone y revisa ambas versiones. Pide permiso a los asistentes antes de dictar. La transcripción en vivo y la traducción con IA aún no están conectadas."))
+                        .font(.footnote)
+                    TextField("Español — transcripción", text: $draft.meetingSpanish, axis: .vertical)
+                        .lineLimit(4...10)
+                        .accessibilityLabel("Transcripción en español")
+                    TextField("English — transcript", text: $draft.meetingEnglish, axis: .vertical)
+                        .lineLimit(4...10)
+                        .accessibilityLabel("English transcript")
+                    if !draft.meetingComplete {
+                        Text(t("Add the other language before approving or exporting this meeting.", "Añade el otro idioma antes de aprobar o exportar esta reunión."))
+                            .foregroundStyle(.orange)
+                            .font(.footnote)
+                    }
+                }
                 Section(t("Daily notes", "Notas diarias")) {
                     TextField(t("Work performed (required)", "Trabajo realizado (obligatorio)"), text: $draft.work, axis: .vertical)
                     TextField(t("Equipment and breakdowns", "Equipo y averías"), text: $draft.equipment, axis: .vertical)
