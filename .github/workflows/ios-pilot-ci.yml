@@ -1,0 +1,46 @@
+name: Native iOS pilot checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-pilot-ci.yml'
+  push:
+    branches: [feature/ios-field-pilot]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-pilot-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install project generator
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Select available iPhone simulator
+        id: simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl list devices available -j > /tmp/savage-simulators.json
+          id=$(python3 -c 'import json; d=json.load(open("/tmp/savage-simulators.json"))["devices"]; print(next(x["udid"] for _,items in sorted(d.items(),reverse=True) for x in items if x.get("isAvailable") and x["name"].startswith("iPhone")))')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Build and run unit tests without signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild test -project SavageSolutions.xcodeproj -scheme SavageSolutions -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}' -destination-timeout 120 CODE_SIGNING_ALLOWED=NO
