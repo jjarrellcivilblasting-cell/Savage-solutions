@@ -59,6 +59,7 @@ export async function createApp({env = process.env, fetchImpl = fetch, now = Dat
     ['/calculators.js',['calculators.js','text/javascript; charset=utf-8']],
     ['/trade-catalog.js',['public/trade-catalog.js','text/javascript; charset=utf-8']],
     ['/i18n.js',['public/i18n.js','text/javascript; charset=utf-8']],
+    ['/daily-report.js',['public/daily-report.js','text/javascript; charset=utf-8']],
     ['/work-data.js',['public/work-data.js','text/javascript; charset=utf-8']],
     ['/work-marketplace.js',['public/work-marketplace.js','text/javascript; charset=utf-8']],
     ['/assets/hero.webp',['public/assets/hero.webp','image/webp']]

@@ -21,7 +21,7 @@ $('loginForm').onsubmit=async event=>{
 };
 $('logout').onclick=async()=>{stopVoice();try{await api('/api/logout',{});signedIn=false;aiEnabled=false;messages=[];lastReply='';readReplies=false;$('chatLog').replaceChildren();authUI();status('loginStatus','Signed out.');}catch(error){status('chatStatus',error.message,true);}};
 function showPage(){
-  const requested=location.hash.slice(1) || 'home';const name=['home','tools','work','yard','projects','feedback'].includes(requested)?requested:'home';
+  const requested=location.hash.slice(1) || 'home';const name=['home','tools','work','yard','projects','feedback','reports'].includes(requested)?requested:'home';
   document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===name));
   document.querySelectorAll('.nav button').forEach(button=>{if(button.dataset.page===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
   $('main').focus({preventScroll:true});window.scrollTo(0,0);
