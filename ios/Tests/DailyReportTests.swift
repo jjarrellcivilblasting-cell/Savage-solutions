@@ -17,4 +17,22 @@ final class DailyReportTests: XCTestCase {
         report.work = "  "
         XCTAssertFalse(report.ready)
     }
+    func testMeetingRequiresBothLanguagesAndPreservesOriginalsInEitherReport() {
+        var report = DailyReport()
+        report.project = "Synthetic project"
+        report.trade = "Concrete"
+        report.work = "Test placement"
+        XCTAssertTrue(report.ready)
+        report.meetingSpanish = "Traigan las tablas."
+        XCTAssertFalse(report.ready)
+        report.meetingEnglish = "Bring the boards."
+        XCTAssertTrue(report.ready)
+        for spanish in [false, true] {
+            let output = report.text(spanish: spanish, photoCount: 0)
+            XCTAssertTrue(output.contains("Traigan las tablas."))
+            XCTAssertTrue(output.contains("Bring the boards."))
+        }
+        report.meetingSpanish = "   "
+        XCTAssertFalse(report.ready)
+    }
 }
